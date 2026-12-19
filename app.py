@@ -23,6 +23,7 @@ COLORS = {
     "主申": "#2e7d32",
     "备选": "#f9a825",
     "保底": "#c62828",
+    "预算外": "#9e9e9e",
 }
 
 # ---------- 侧边栏：全局控制 ----------
@@ -87,7 +88,10 @@ def bar_by_score(data, highlight=None):
 # ---------- 页 1：总览排名 ----------
 if page == "1 · 总览排名":
     st.title("总览排名")
-    st.caption(f"当前地缘口径：**{region}**　|　预算硬约束：¥{BUDGET:,}")
+    st.caption(
+        f"当前地缘口径：**{region}**　|　预算硬约束：¥{BUDGET:,}　|　"
+        f"预算内 {int((~ranked['over_budget']).sum())} 项 / 预算外 {int(ranked['over_budget'].sum())} 项"
+    )
 
     c1, c2, c3 = st.columns(3)
     c1.metric("项目总数", len(ranked))
@@ -108,12 +112,12 @@ if page == "1 · 总览排名":
                        annotation_text="预算线 40 万")
     cost_fig.update_layout(height=340, xaxis_tickangle=-35, margin=dict(t=10, b=120))
     st.plotly_chart(cost_fig, width='stretch')
-    st.caption("红色为超预算项目；当前示例数据全部落在预算内。")
+    st.caption("红色为超预算项目：硬约束下列为「预算外」，不占主申/备选/保底名额。")
 
 # ---------- 页 2：数据明细 ----------
 elif page == "2 · 数据明细":
     st.title("数据明细与字段口径")
-    st.caption("13 个项目 × 12 个字段（示例数据，结构真实、数值待替换）")
+    st.caption("13 个项目 × 12 个字段（示例数据，结构真实、数值待替换）；经 SQLite 分层管线清洗后展示")
 
     f1, f2 = st.columns(2)
     region_filter = f1.selectbox("按地缘筛选", ["全部", "长三角", "大湾区"])
@@ -127,15 +131,27 @@ elif page == "2 · 数据明细":
 
     cols = ["id", "name", "school", "region", "qs_rank", "tuition",
             "tuition_basis", "duration", "ielts", "gpa", "admit_prob",
-            "living_cost", "total_cost", "over_budget"]
+            "living_cost", "tuition_total", "total_cost", "over_budget",
+            "tier", "elig_flag", "quality_flags"]
     st.dataframe(show[cols].reset_index(drop=True), width='stretch')
 
     st.markdown("""
     **口径说明**
     - 学费按学年（`per_year`）→ 全程学费 = 学费 × 学制；按全程（`total`）→ 直接取值。
-    - 全程总成本 = 学费折算值 + 生活费 × 学制。
-    - `admit_prob` 为申请概率估计值，需以录取数据或合理假设支撑。
+    - 全程总成本 = 全程学费 + 生活费 × 学制；超过 40 万记 `over_budget`，列为"预算外"。
+    - `admit_prob` 为申请概率估计值；缺失时**不插补**，保留空值并打标 `admit_prob_missing`，评分按未知 0 分。
+    - `quality_flags` 为数据质量标记（如 `admit_prob_missing`），由清洗管线写入。
     """)
+
+    from src.pipeline import run_pipeline
+    _, _, summary = run_pipeline()
+    st.subheader("清洗与口径汇总（来自 SQL 视图）")
+    c1, c2 = st.columns(2)
+    c1.caption("v_region_stats：按地缘聚合")
+    c1.dataframe(summary["region_stats"], width='stretch', hide_index=True)
+    c2.caption("v_basis_mix：按学费口径聚合")
+    c2.dataframe(summary["basis_mix"], width='stretch', hide_index=True)
+    st.caption("完整清洗记录见 `data/cleaning_report.md`（每次运行管线重算）。")
 
 # ---------- 页 3：权重实验室 ----------
 elif page == "3 · 权重实验室":

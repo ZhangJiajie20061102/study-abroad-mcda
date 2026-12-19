@@ -24,11 +24,15 @@ OUT_PROV = HERE / "provenance.md"
 FIELDS = ["id", "name", "school", "region", "qs_rank", "tuition",
           "tuition_basis", "duration", "ielts", "gpa", "admit_prob", "living_cost"]
 NUMERIC = ["qs_rank", "tuition", "duration", "ielts", "gpa", "admit_prob", "living_cost"]
-REGION = {
-    "P01": "长三角", "P02": "大湾区", "P03": "长三角", "P04": "大湾区",
-    "P05": "大湾区", "P06": "长三角", "P07": "长三角", "P08": "大湾区",
-    "P09": "大湾区", "P10": "长三角", "P11": "大湾区", "P12": "长三角", "P13": "大湾区",
-}
+BASE_CSV = ROOT / "data" / "projects.csv"
+
+
+def load_base():
+    """id → 记录：name / region 以 data/projects.csv 为底座（overrides.csv 没有这两列）。"""
+    if not BASE_CSV.exists():
+        return {}
+    with BASE_CSV.open(encoding="utf-8-sig") as f:
+        return {r["id"]: r for r in csv.DictReader(f)}
 
 
 def load_candidates():
@@ -54,6 +58,7 @@ def load_overrides():
 def build():
     cand = load_candidates()
     ovr = load_overrides()
+    base = load_base()
 
     out_rows, prov_lines = [], []
     prov_lines.append("# 数据溯源报告\n")
@@ -65,8 +70,9 @@ def build():
     missing_report = []
 
     for pid, o in ovr.items():
-        row = {"id": pid, "name": o.get("name", ""), "school": o["school"],
-               "region": REGION.get(pid, "")}
+        b = base.get(pid, {})
+        row = {"id": pid, "name": b.get("name", ""), "school": o["school"],
+               "region": b.get("region", "")}
         c = cand.get(pid, {})
 
         for f in FIELDS:
