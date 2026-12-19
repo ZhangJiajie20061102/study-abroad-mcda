@@ -7,7 +7,9 @@ venv/
 .DS_Store
 
 # 抓取生成产物（可复现，不入库）
-scraper/raw/
+# 例外：scraper/raw/ 下的 10 个原始 HTML 快照纳入版本库，作为"可复现"的原始凭证
+scraper/raw/*
+!scraper/raw/*.html
 scraper/fetch_log.json
 scraper/candidates.json
 scraper/provenance.md
