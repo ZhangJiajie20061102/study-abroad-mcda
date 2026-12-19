@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.streamlit/
+*.db
+.DS_Store
+
+# 抓取生成产物（可复现，不入库）
+scraper/raw/
+scraper/fetch_log.json
+scraper/candidates.json
+scraper/provenance.md
+data/projects_verified.csv

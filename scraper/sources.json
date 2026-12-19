@@ -1,0 +1,169 @@
+{
+  "_readme": [
+    "数据源配置。每个字段明确标注抓取策略，绝不编造数值。",
+    "strategy: regex=从已抓取HTML正则抽取 | derived=由其他字段计算 | manual=无公开权威来源，必须人工核实填写",
+    "URL 以各校官网为准；fees 页多为 JS 渲染或需逐级点击，抓不到属正常，脚本会标记等待人工。",
+    "admit_prob 公开渠道无权威来源，一律 manual，人工须写明依据（往年录取数据/合理假设）。"
+  ],
+  "field_policy": {
+    "qs_rank": {
+      "strategy": "manual",
+      "why": "QS 官网对脚本 403 反爬且排名为 JS 渲染；从 QS 官方排名页人工抄录，注明年份"
+    },
+    "tuition": {
+      "strategy": "manual",
+      "why": "学费藏在 Fees 子页/项目详情页且口径按学年或全程不同，需人工核对后连同 tuition_basis 一起填写"
+    },
+    "tuition_basis": { "strategy": "manual", "why": "随学费一起人工判定" },
+    "duration": { "strategy": "regex", "why": "项目页常写明学制", "regex": "(?:学制|修业年限|课程时长|duration|programme length|program length)[^0-9]{0,20}([1-4](?:\\.5)?)\\s*(?:年|years?)", "source_hints": ["entry_url"], "min": 1, "max": 4 },
+    "ielts": { "strategy": "regex", "why": "入学要求页写明语言门槛", "regex": "IELTS[^0-9]{0,20}([5-9](?:\\.[05])?)", "source_hints": ["entry_url"], "min": 5, "max": 9 },
+    "gpa": { "strategy": "manual", "why": "均分要求表述多样（百分制/4分制/双非与985分档），需人工判定" },
+    "admit_prob": { "strategy": "manual", "why": "无公开权威来源，属估计值，必须人工填写依据" },
+    "living_cost": { "strategy": "manual", "why": "生活费为估算口径，人工按城市填写并注明依据" }
+  },
+  "projects": [
+    {
+      "id": "P01",
+      "school": "宁波诺丁汉大学",
+      "name": "国际商务硕士",
+      "homepage": "https://www.nottingham.edu.cn",
+      "tuition_url": "https://www.nottingham.edu.cn/en/study/fees-and-scholarships.aspx",
+      "entry_url": "https://www.nottingham.edu.cn/en/study/postgraduate/taught-programmes.aspx",
+      "qs_url": "https://www.topuniversities.com/universities/university-nottingham-uk",
+      "verified_by_script": ["homepage", "entry_url"],
+      "note": "homepage 与授课型项目列表页实测可达；学费页/QS 需人工"
+    },
+    {
+      "id": "P02",
+      "school": "香港城市大学(东莞)",
+      "name": "数据科学硕士",
+      "homepage": "https://www.cityu.edu.hk",
+      "tuition_url": "",
+      "entry_url": "",
+      "qs_url": "https://www.topuniversities.com/universities/city-university-hong-kong",
+      "verified_by_script": [],
+      "note": "城大(东莞)为新校区，项目与学费页面需人工定位"
+    },
+    {
+      "id": "P03",
+      "school": "西交利物浦大学",
+      "name": "应用语言学硕士",
+      "homepage": "https://www.xjtlu.edu.cn",
+      "tuition_url": "",
+      "entry_url": "",
+      "qs_url": "",
+      "verified_by_script": [],
+      "note": "官网可达；QS 不单独排名该校，qs_rank 按主校区或留空由人工决定"
+    },
+    {
+      "id": "P04",
+      "school": "香港中文大学(深圳)",
+      "name": "金融工程硕士",
+      "homepage": "https://www.cuhk.edu.cn",
+      "tuition_url": "",
+      "entry_url": "",
+      "qs_url": "https://www.topuniversities.com/universities/chinese-university-hong-kong",
+      "verified_by_script": [],
+      "note": "QS 排名归属需人工确认（校本部 vs 深圳）"
+    },
+    {
+      "id": "P05",
+      "school": "北师港浸大 UIC",
+      "name": "传播学硕士",
+      "homepage": "https://www.uic.edu.cn",
+      "tuition_url": "",
+      "entry_url": "",
+      "qs_url": "",
+      "verified_by_script": [],
+      "note": "UIC 无独立 QS 排名，qs_rank 需人工按合理口径填写或标注不适用"
+    },
+    {
+      "id": "P06",
+      "school": "温州肯恩大学",
+      "name": "国际金融硕士",
+      "homepage": "https://www.wku.edu.cn",
+      "tuition_url": "",
+      "entry_url": "",
+      "qs_url": "",
+      "verified_by_script": [],
+      "note": "中外合作大学，Qs 排名需人工按合作方口径处理"
+    },
+    {
+      "id": "P07",
+      "school": "上海纽约大学",
+      "name": "数据分析硕士",
+      "homepage": "https://shanghai.nyu.edu",
+      "tuition_url": "",
+      "entry_url": "",
+      "qs_url": "https://www.topuniversities.com/universities/new-york-university-nyu",
+      "verified_by_script": [],
+      "note": "QS 排名归属需人工确认"
+    },
+    {
+      "id": "P08",
+      "school": "广东以色列理工学院",
+      "name": "电子工程硕士",
+      "homepage": "https://www.gtiit.edu.cn",
+      "tuition_url": "",
+      "entry_url": "",
+      "qs_url": "https://www.topuniversities.com/universities/technion-israel-institute-technology",
+      "verified_by_script": [],
+      "note": "QS 排名归属需人工确认（合作方 Technion）"
+    },
+    {
+      "id": "P09",
+      "school": "深圳大学",
+      "name": "工商管理硕士",
+      "homepage": "https://www.szu.edu.cn",
+      "tuition_url": "",
+      "entry_url": "",
+      "qs_url": "https://www.topuniversities.com/universities/shenzhen-university",
+      "verified_by_script": [],
+      "note": ""
+    },
+    {
+      "id": "P10",
+      "school": "苏州大学",
+      "name": "软件工程硕士",
+      "homepage": "https://www.suda.edu.cn",
+      "tuition_url": "",
+      "entry_url": "",
+      "qs_url": "https://www.topuniversities.com/universities/soochow-university",
+      "verified_by_script": [],
+      "note": ""
+    },
+    {
+      "id": "P11",
+      "school": "香港理工大学",
+      "name": "信息技术硕士",
+      "homepage": "https://www.polyu.edu.hk",
+      "tuition_url": "",
+      "entry_url": "",
+      "qs_url": "https://www.topuniversities.com/universities/hong-kong-polytechnic-university",
+      "verified_by_script": [],
+      "note": ""
+    },
+    {
+      "id": "P12",
+      "school": "华东师范大学",
+      "name": "教育学硕士",
+      "homepage": "https://www.ecnu.edu.cn",
+      "tuition_url": "",
+      "entry_url": "",
+      "qs_url": "https://www.topuniversities.com/universities/east-china-normal-university",
+      "verified_by_script": [],
+      "note": ""
+    },
+    {
+      "id": "P13",
+      "school": "华南理工大学",
+      "name": "工程管理硕士",
+      "homepage": "https://www.scut.edu.cn",
+      "tuition_url": "",
+      "entry_url": "",
+      "qs_url": "https://www.topuniversities.com/universities/south-china-university-technology",
+      "verified_by_script": [],
+      "note": ""
+    }
+  ]
+}
